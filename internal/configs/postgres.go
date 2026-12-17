@@ -2,12 +2,24 @@ package configs
 
 import (
 	"database/sql"
+	"fmt"
 	"log"
+	"os"
 
 	_ "github.com/lib/pq"
 )
 
-func InitDB(connStr string) *sql.DB {
+func InitDB() *sql.DB {
+
+	connStr := fmt.Sprintf(
+		"postgres://%s:%s@%s:%s/%s?sslmode=%s",
+		os.Getenv("PG_USERNAME"),
+		os.Getenv("PG_PASSWORD"),
+		os.Getenv("PG_HOST"),
+		os.Getenv("PG_PORT"),
+		os.Getenv("PG_DEFAULT_DATABASE"),
+		os.Getenv("PG_SSLMODE"),
+	)
 
 	db, err := sql.Open("postgres", connStr)
 

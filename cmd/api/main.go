@@ -17,11 +17,10 @@ import (
 func main() {
 
 	if err := godotenv.Load(); err != nil {
-		log.Fatal("ERROR: No .env file found")
+		log.Printf("ERROR: No .env file found %v", err)
 	}
 
-	connStr := os.Getenv("DATABASE")
-	db := configs.InitDB(connStr)
+	db := configs.InitDB()
 	defer db.Close()
 
 	// Initialize instance of Fibre app

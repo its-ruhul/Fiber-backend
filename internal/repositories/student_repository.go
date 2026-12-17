@@ -20,7 +20,7 @@ func (r *StudentRepository) SaveReport(report models.StudentReportResponse) erro
 			VALUES ($1, $2, $3, $4, $5)
 			ON CONFLICT (student_id) DO UPDATE
 			SET name = EXCLUDED.name, average_score = EXCLUDED.average_score,
-				grade = EXCLUDED.grade, status = EXLUDED.status; 
+				grade = EXCLUDED.grade, status = EXCLUDED.status; 
 	`
 	_, err := r.db.Exec(query, report.StudentID, report.Name, report.AverageScore, report.Grade, report.Status)
 	return err

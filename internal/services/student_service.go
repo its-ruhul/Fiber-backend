@@ -12,7 +12,7 @@ type StudentService struct {
 
 // Constructor function to create a new instance of StudentService
 func NewStudentService(repo *repositories.StudentRepository) *StudentService {
-	return &StudentService{}
+	return &StudentService{repo: repo}
 }
 
 // CalculateGrade is a method of StudentService
