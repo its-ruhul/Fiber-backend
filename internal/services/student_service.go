@@ -1,17 +1,22 @@
 package services
 
-import "Fiber-backend/internal/models"
+import (
+	"Fiber-backend/internal/models"
+	"Fiber-backend/internal/repositories"
+)
 
 // Struct to contain student service
-type StudentService struct{}
+type StudentService struct {
+	repo *repositories.StudentRepository
+}
 
 // Constructor function to create a new instance of StudentService
-func NewStudentService() *StudentService {
+func NewStudentService(repo *repositories.StudentRepository) *StudentService {
 	return &StudentService{}
 }
 
 // CalculateGrade is a method of StudentService
-func (s *StudentService) CalculateGrade(req models.StudentScoreRequest) models.StudentReportResponse {
+func (s *StudentService) CalculateGrade(req models.StudentScoreRequest) (*models.StudentReportResponse, error) {
 	var total float64
 
 	// Iterates through the elements in array to calculate total
@@ -37,12 +42,26 @@ func (s *StudentService) CalculateGrade(req models.StudentScoreRequest) models.S
 		status = "PASS"
 	}
 
-	// returns response
-	return models.StudentReportResponse{
+	report := models.StudentReportResponse{
 		StudentID:    req.StudentID,
 		Name:         req.Name,
 		AverageScore: avg,
 		Grade:        grade,
 		Status:       status,
 	}
+
+	// Save to DataBase
+	err := s.repo.SaveReport(report)
+
+	if err != nil {
+		return nil, err
+	}
+
+	// returns response
+	return &report, nil
+}
+
+// Read fro the database using studentID
+func (s *StudentService) GetStudentReport(studentID string) (*models.StudentReportResponse, error) {
+	return s.repo.GetReportById(studentID)
 }

@@ -19,7 +19,7 @@ func NewStudentController(service *services.StudentService) *StudentController {
 	return &StudentController{service: service}
 }
 
-// HTTP handler method.
+// HTTP handler method for POST Student Marks
 func (sc *StudentController) ProcessStudentReport(c *fiber.Ctx) error {
 	var req models.StudentScoreRequest
 
@@ -31,8 +31,29 @@ func (sc *StudentController) ProcessStudentReport(c *fiber.Ctx) error {
 	}
 
 	// Pass the request data to CalculateGrade
-	report := sc.service.CalculateGrade(req)
+	report, err := sc.service.CalculateGrade(req)
+	if err != nil {
+		return c.Status(fiber.StatusInternalServerError).JSON(fiber.Map{
+			"error": "Failed to save student report",
+		})
+	}
 
 	// Express response: 200 and render the result struct as JSON back to client.
+	return c.Status(fiber.StatusOK).JSON(report)
+}
+
+// HTTP handler method for GET StudentReport
+func (sc *StudentController) GetStudentReport(c *fiber.Ctx) error {
+
+	studentID := c.Params("id")
+
+	report, err := sc.service.GetStudentReport(studentID)
+
+	if err != nil {
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+			"error": "Student report not found",
+		})
+	}
+
 	return c.Status(fiber.StatusOK).JSON(report)
 }

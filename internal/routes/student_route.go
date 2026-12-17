@@ -13,4 +13,7 @@ func SetupStudentRoutes(router fiber.Router, studentController *controllers.Stud
 
 	// Register a POST endpoint at "/students/grade"
 	studentGroup.Post("/grade", studentController.ProcessStudentReport)
+
+	// Register a GET endpoint at "/students/:id"
+	studentGroup.Get("/:id", studentController.GetStudentReport)
 }
