@@ -1,6 +1,10 @@
 package main
 
 import (
+	"Fiber-backend/internal/controllers"
+	"Fiber-backend/internal/routes"
+	"Fiber-backend/internal/services"
+
 	"log"
 
 	"github.com/gofiber/fiber/v2"
@@ -13,10 +17,17 @@ func main() {
 		AppName: "Student API",
 	})
 
-	// Create a health route
-	app.Get("/health", func(c *fiber.Ctx) error {
-		return c.SendString("OK")
-	})
+	// Instantiate the student Service using service constructor
+	studentService := services.NewStudentService()
+
+	// Pass the service to the controller constructor
+	studentController := controllers.NewStudentController(studentService)
+
+	// Create a global route group
+	api := app.Group("/api/")
+
+	// Register student routes under the "/api/" group
+	routes.SetupStudentRoutes(api, studentController)
 
 	// Start a server
 	log.Fatal(app.Listen(":8080"))

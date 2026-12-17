@@ -2,14 +2,19 @@ package services
 
 import "Fiber-backend/internal/models"
 
+// Struct to contain student service
 type StudentService struct{}
 
+// Constructor function to create a new instance of StudentService
 func NewStudentService() *StudentService {
 	return &StudentService{}
 }
 
+// CalculateGrade is a method of StudentService
 func (s *StudentService) CalculateGrade(req models.StudentScoreRequest) models.StudentReportResponse {
 	var total float64
+
+	// Iterates through the elements in array to calculate total
 	for _, score := range req.Scores {
 		total += score
 	}
@@ -32,6 +37,7 @@ func (s *StudentService) CalculateGrade(req models.StudentScoreRequest) models.S
 		status = "PASS"
 	}
 
+	// returns response
 	return models.StudentReportResponse{
 		StudentID:    req.StudentID,
 		Name:         req.Name,
