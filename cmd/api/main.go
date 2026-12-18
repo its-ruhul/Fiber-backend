@@ -3,6 +3,7 @@ package main
 import (
 	"Fiber-backend/internal/configs"
 	"Fiber-backend/internal/controllers"
+	"Fiber-backend/internal/middlewares"
 	"Fiber-backend/internal/repositories"
 	"Fiber-backend/internal/routes"
 	"Fiber-backend/internal/services"
@@ -11,6 +12,7 @@ import (
 	"os"
 
 	"github.com/gofiber/fiber/v2"
+	"github.com/gofiber/fiber/v2/middleware/logger"
 	"github.com/joho/godotenv"
 )
 
@@ -32,6 +34,15 @@ func main() {
 	studentRepo := repositories.NewStudentRepository(db)                  // Initialise Repo by passing db
 	studentService := services.NewStudentService(studentRepo)             // Pass the repo to the service constructor
 	studentController := controllers.NewStudentController(studentService) // Pass the service to the controller constructor
+
+	// Setting up logger
+	app.Use(logger.New(logger.Config{
+		Format: "[${time}] ${status} - ${latency} ${method} ${path}\n",
+	}))
+
+	// Attaching global middlewares
+	app.Use(middlewares.SetupCORS())
+	app.Use(middlewares.SetupRateLimiter())
 
 	// Create a global route group
 	api := app.Group("/api/")
